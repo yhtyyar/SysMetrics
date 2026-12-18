@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![CI](https://github.com/yhtyyar/SysMetrics/actions/workflows/ci.yml/badge.svg)](https://github.com/yhtyyar/SysMetrics/actions/workflows/ci.yml)
+[![CI](https://github.com/yhtyyar/SysMetrics/actions/workflows/android-ci.yml/badge.svg)](https://github.com/yhtyyar/SysMetrics/actions/workflows/android-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-5.0%2B-brightgreen.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.20-purple.svg)](https://kotlinlang.org)
@@ -27,12 +27,9 @@
 
 ## Quick Start
 
-### Install from APK
-
-1. Download the latest APK from [Releases](https://github.com/yhtyyar/SysMetrics/releases)
-2. Install and grant **Display over other apps** permission when prompted
-
 ### Build from Source
+
+No prebuilt release yet — build the APK from source (`./gradlew assembleDebug`) or install it straight to a device (`installDebug`). Grant **Display over other apps** permission when prompted.
 
 ```bash
 git clone https://github.com/yhtyyar/SysMetrics.git
