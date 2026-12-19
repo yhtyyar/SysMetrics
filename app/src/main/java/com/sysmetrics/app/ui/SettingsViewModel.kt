@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 /**
  * ViewModel for SettingsActivity.
@@ -61,14 +60,15 @@ class SettingsViewModel(
 
     /**
      * Saves pending configuration changes.
+     * Suspends until the write completes, so the caller can close the screen afterwards:
+     * launching it in viewModelScope and finishing right away let onCleared cancel the
+     * DataStore write (DataStore runs the edit in the caller's context).
      */
-    fun saveConfig() {
+    suspend fun saveConfig() {
         pendingConfig?.let { config ->
-            viewModelScope.launch {
-                manageOverlayConfigUseCase.saveConfig(config)
-                pendingConfig = null
-                _configModified.value = false
-            }
+            manageOverlayConfigUseCase.saveConfig(config)
+            pendingConfig = null
+            _configModified.value = false
         }
     }
 

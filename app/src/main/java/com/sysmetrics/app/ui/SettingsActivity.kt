@@ -84,8 +84,10 @@ class SettingsActivity : AppCompatActivity() {
 
             // Save button
             btnSave.setOnClickListener {
-                viewModel.saveConfig()
-                finish()
+                lifecycleScope.launch {
+                    viewModel.saveConfig()
+                    finish()
+                }
             }
         }
     }
