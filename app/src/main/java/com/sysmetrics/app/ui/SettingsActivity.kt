@@ -3,6 +3,7 @@ package com.sysmetrics.app.ui
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -55,6 +56,14 @@ class SettingsActivity : AppCompatActivity() {
             setTitle(R.string.settings)
         }
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        // On TV the Save button is at the bottom of a long list and Back is the usual way out,
+        // so keep pending changes (e.g. overlay position) instead of silently dropping them.
+        onBackPressedDispatcher.addCallback(this) {
+            lifecycleScope.launch {
+                viewModel.saveConfig()
+                finish()
+            }
+        }
     }
 
     private fun setupUI() {
