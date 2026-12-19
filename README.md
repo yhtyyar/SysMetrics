@@ -131,6 +131,22 @@ app/src/main/
 └── res/                     # Layouts, values, XML configs
 ```
 
+## Bugs Found by Testing
+
+Exploratory testing on an Android TV emulator (API 30, D-pad only) found these defects. All of them are fixed in [PR #2](https://github.com/yhtyyar/SysMetrics/pull/2).
+
+| # | Area | Observed | Root cause | Fix |
+|---|------|----------|------------|-----|
+| 1 | Permissions | "Grant overlay permission" hint stayed visible after the permission was granted | Hint was not tied to the permission state | Follow `Settings.canDrawOverlays()`, re-check in `onResume` |
+| 2 | Layout | Overlay in its default position covered the Start/Stop button | No space reserved for the overlay corner | Main screen keeps the button clear of the overlay |
+| 3 | Metrics | Own CPU usage showed 0% on Android 8+ | Total-CPU denominator came from `/proc/stat`, which SELinux blocks for apps since Android 8 | Fall back to wall-clock CPU capacity (elapsed ticks × cores); JNI calls routed through `NativeMetrics` |
+| 4 | Logs | Same `/proc/stat` error written to logcat every second | Error logged on each poll | Logged once |
+| 5 | UI | Permission dialog: light text on a light surface; it promised a "Top-3 apps" feature that does not exist | `DayNight` theme left dialog surfaces light; outdated copy | Dark Material 3 theme, copy matches the overlay |
+| 6 | Settings | Changes lost on Back (TV users rarely reach the Save button); overlay position not applied | Activity finished before the config was saved | Save before finishing, including on Back |
+| 7 | Network | Speed flickered to 0 B/s | Overlay and main screen poll the same source every second; the second read measured a near-empty window | Reads within 500 ms reuse the last measured speed |
+
+Status: the fixes are covered by unit tests in CI; re-verification on a physical device is pending.
+
 ## Contributing
 
 Contributions are welcome! Please read:
