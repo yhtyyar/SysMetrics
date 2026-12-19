@@ -104,6 +104,16 @@ class MainActivityOverlay : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         checkServiceStatus()
+        updatePermissionHint()
+    }
+
+    /**
+     * Show the "grant overlay permission" hint only while the permission is missing.
+     * Re-checked in onResume, so it disappears after returning from system settings.
+     */
+    private fun updatePermissionHint() {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+        binding.tvPermissionInfo.visibility = if (granted) View.GONE else View.VISIBLE
     }
 
     override fun onPause() {
