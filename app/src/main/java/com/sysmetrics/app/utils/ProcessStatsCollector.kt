@@ -43,6 +43,13 @@ class ProcessStatsCollector(
         private const val TAG_RAM = "PROC_RAM"
         private const val TAG_NAME = "PROC_NAME"
         private const val TAG_ERROR = "PROC_ERROR"
+
+        /** USER_HZ: unit of utime/stime in /proc/<pid>/stat; fixed at 100 on Android. */
+        private const val CLOCK_TICKS_PER_SEC = 100L
+
+        /** Total CPU capacity in clock ticks for a monotonic time: all cores busy since t=0. */
+        internal fun wallClockCpuTicks(monotonicNanos: Long, cores: Int): Long =
+            monotonicNanos / (1_000_000_000L / CLOCK_TICKS_PER_SEC) * cores.coerceAtLeast(1)
     }
 
     private val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -343,13 +350,15 @@ class ProcessStatsCollector(
     }
 
     /**
-     * Get total CPU time from /proc/stat
+     * Get total CPU time from /proc/stat.
+     * Android 8+ blocks /proc/stat for apps (SELinux), so then fall back to
+     * wall-clock CPU capacity — elapsed ticks × cores — as the delta denominator.
      */
     private fun getTotalCpuTime(): Long {
         try {
             val statFile = File("/proc/stat")
             if (!statFile.exists() || !statFile.canRead()) {
-                return 0L
+                return wallClockCpuTicks(System.nanoTime(), Runtime.getRuntime().availableProcessors())
             }
 
             val line = statFile.bufferedReader().use { it.readLine() }
