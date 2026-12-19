@@ -36,10 +36,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Toggle Button (Smaller, Focused Design) -->
+    <!-- Toggle Button (Smaller, Focused Design).
+         Width is capped so the centered button stays clear of the overlay
+         window, which sits in a screen corner (48dp margin on TV). -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_toggle_overlay"
         android:layout_width="0dp"
+        app:layout_constraintWidth_max="440dp"
         android:layout_height="72dp"
         android:text="@string/start_overlay"
         android:textSize="18sp"
