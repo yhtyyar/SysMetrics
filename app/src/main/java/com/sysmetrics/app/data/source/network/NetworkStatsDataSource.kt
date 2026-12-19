@@ -39,7 +39,10 @@ class NetworkStatsDataSource(
     companion object {
         private const val TAG = "NET_STATS_DS"
         private const val PROC_NET_DEV = "/proc/net/dev"
-        private const val MIN_TIME_DELTA_MS = 50L
+        // The overlay service and the main screen both poll this @Singleton every second.
+        // A read closer than this to the last measured window reuses its speed instead of
+        // measuring a near-empty window (which showed ↓0B ↑0B in whichever polled second).
+        private const val MIN_TIME_DELTA_MS = 500L
         private const val BYTES_TO_MBPS = 8f / (1024f * 1024f)
     }
 
@@ -67,6 +70,12 @@ class NetworkStatsDataSource(
     @Volatile
     private var isInitialized: Boolean = false
 
+    @Volatile
+    private var lastIngressBytesPerSec: Long = 0L
+
+    @Volatile
+    private var lastEgressBytesPerSec: Long = 0L
+
     /**
      * Reads current network traffic statistics.
      * Uses TrafficStats API (reliable on all Android versions) with /proc/net/dev as fallback.
@@ -88,7 +97,7 @@ class NetworkStatsDataSource(
             val timeDeltaMs = currentTime - previousSnapshot.timestamp
             if (timeDeltaMs < MIN_TIME_DELTA_MS) {
                 Timber.tag(TAG).v("Time delta too small: ${timeDeltaMs}ms")
-                return@withContext createStats(0L, 0L, currentSnapshot)
+                return@withContext createStats(lastIngressBytesPerSec, lastEgressBytesPerSec, currentSnapshot)
             }
 
             val timeDeltaSec = timeDeltaMs / 1000f
@@ -108,6 +117,8 @@ class NetworkStatsDataSource(
 
             updatePeakValues(ingressMbps, egressMbps, currentTime)
             previousSnapshot = currentSnapshot
+            lastIngressBytesPerSec = ingressBytesPerSec
+            lastEgressBytesPerSec = egressBytesPerSec
 
             createStats(ingressBytesPerSec, egressBytesPerSec, currentSnapshot)
         } catch (e: Exception) {
@@ -363,6 +374,8 @@ class NetworkStatsDataSource(
         peakEgressTimestamp = 0L
         sessionStartRxBytes = 0L
         sessionStartTxBytes = 0L
+        lastIngressBytesPerSec = 0L
+        lastEgressBytesPerSec = 0L
         Timber.tag(TAG).d("Network stats baseline reset")
     }
 
