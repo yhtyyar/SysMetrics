@@ -4,6 +4,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <pthread.h>
+#include <unistd.h>
 #include "native_metrics.h"
 
 #define LOG_TAG "SysMetricsNative"
@@ -338,6 +339,15 @@ Java_com_sysmetrics_app_native_1bridge_NativeMetrics_getTemperature(JNIEnv* env,
 JNIEXPORT jboolean JNICALL
 Java_com_sysmetrics_app_native_1bridge_NativeMetrics_isAvailable(JNIEnv* env, jobject thiz) {
     return JNI_TRUE;
+}
+
+/**
+ * Get number of configured CPU cores, or -1 if unavailable.
+ */
+JNIEXPORT jint JNICALL
+Java_com_sysmetrics_app_native_1bridge_NativeMetrics_getCpuCoreCount(JNIEnv* env, jobject thiz) {
+    long cores = sysconf(_SC_NPROCESSORS_CONF);
+    return cores > 0 ? (jint)cores : -1;
 }
 
 /**

@@ -26,6 +26,8 @@ class SystemDataSource constructor(
     private var cachedTemperature: TemperatureInfo? = null
     private var temperatureTimestamp: Long = 0L
 
+    @Volatile private var procStatUnreadableLogged = false
+
     /**
      * Reads CPU statistics from /proc/stat.
      * CPU stats are not cached as they need to be read fresh for accurate calculations.
@@ -41,7 +43,11 @@ class SystemDataSource constructor(
             }
             
             if (!file.canRead()) {
-                Timber.tag("SYS_DATA").e("❌ /proc/stat exists but CANNOT READ (permission denied?)")
+                // Expected on Android 8+ (SELinux); polled every second, so log only once.
+                if (!procStatUnreadableLogged) {
+                    procStatUnreadableLogged = true
+                    Timber.tag("SYS_DATA").w("/proc/stat is not readable (Android 8+ SELinux), using fallback CPU source")
+                }
                 return@withContext CpuStats.EMPTY
             }
 

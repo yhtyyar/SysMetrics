@@ -4,8 +4,9 @@
     <!-- Android TV Design System - Themes & Styles -->
     <!-- ============================================ -->
 
-    <!-- Base Theme - Material 3 -->
-    <style name="Theme.SysMetrics" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Base Theme - Material 3. Dark-only palette, so use the Dark parent:
+         with DayNight, unset surface colors (e.g. dialogs) stayed light under light text. -->
+    <style name="Theme.SysMetrics" parent="Theme.Material3.Dark.NoActionBar">
         <!-- Primary colors -->
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>

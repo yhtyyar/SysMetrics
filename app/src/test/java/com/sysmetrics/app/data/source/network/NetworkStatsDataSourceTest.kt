@@ -1,10 +1,13 @@
 package com.sysmetrics.app.data.source.network
 
+import android.net.TrafficStats
 import com.sysmetrics.app.core.di.DispatcherProvider
 import com.sysmetrics.app.data.model.network.InterfaceStats
 import com.sysmetrics.app.data.model.network.NetworkTrafficStats
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,6 +47,32 @@ class NetworkStatsDataSourceTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    // ==================== Shared Polling Tests ====================
+
+    @Test
+    fun `second reader right after a measurement gets the same speed, not zero`() = runTest {
+        // Two pollers (overlay + main screen) share this instance.
+        mockkStatic(TrafficStats::class)
+        try {
+            var rx = 1_000_000L
+            every { TrafficStats.getTotalRxBytes() } answers { rx }
+            every { TrafficStats.getTotalTxBytes() } returns 500_000L
+            every { TrafficStats.getMobileRxBytes() } returns 0L
+            every { TrafficStats.getMobileTxBytes() } returns 0L
+
+            dataSource.readNetworkStats() // baseline
+            Thread.sleep(600)
+            rx += 60_000L
+            val first = dataSource.readNetworkStats()
+            val second = dataSource.readNetworkStats() // immediately after
+
+            assertTrue(first.ingressBytesPerSec > 0)
+            assertEquals(first.ingressBytesPerSec, second.ingressBytesPerSec)
+        } finally {
+            unmockkStatic(TrafficStats::class)
+        }
     }
 
     // ==================== Parsing Tests ====================

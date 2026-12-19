@@ -104,6 +104,16 @@ class MainActivityOverlay : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         checkServiceStatus()
+        updatePermissionHint()
+    }
+
+    /**
+     * Show the "grant overlay permission" hint only while the permission is missing.
+     * Re-checked in onResume, so it disappears after returning from system settings.
+     */
+    private fun updatePermissionHint() {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+        binding.tvPermissionInfo.visibility = if (granted) View.GONE else View.VISIBLE
     }
 
     override fun onPause() {
@@ -393,8 +403,9 @@ class MainActivityOverlay : AppCompatActivity() {
             
             This permission allows the app to show a floating window with:
             • System CPU usage
-            • System RAM usage  
-            • Top-3 apps by CPU and RAM
+            • System RAM usage
+            • Network speed
+            • SysMetrics' own CPU and RAM usage
             
             The overlay is non-intrusive and can be stopped anytime.
         """.trimIndent()

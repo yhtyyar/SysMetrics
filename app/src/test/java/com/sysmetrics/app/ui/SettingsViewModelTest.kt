@@ -90,6 +90,19 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `saveConfig persists selected position before returning`() = runTest {
+        // Given
+        viewModel.updateConfig(position = OverlayPosition.BOTTOM_LEFT)
+
+        // When - no scheduler advance: the write must be done when saveConfig returns
+        viewModel.saveConfig()
+
+        // Then
+        coVerify { manageOverlayConfigUseCase.saveConfig(match { it.position == OverlayPosition.BOTTOM_LEFT }) }
+        assertFalse(viewModel.configModified.value)
+    }
+
+    @Test
     fun `discardChanges should reset modified flag`() {
         // Given
         viewModel.updateConfig(showRam = false)
